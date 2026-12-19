@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <title>Switchyard — Metro routing lab</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="mark.svg" width="36" height="36" alt="" />Switchyard
+      </div>
+      <span class="sub">Metro routing lab</span>
+      <nav>
+        <button id="help">How it works</button
+        ><button id="share">Share route</button
+        ><a
+          href="https://github.com/l1mitss/switchyard"
+          aria-label="View source on GitHub"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="map" aria-label="Network map">
+        <div class="tools">
+          <div class="tabs">
+            <button id="route">Plan route</button
+            ><button id="block">Close tracks</button>
+          </div>
+          <button id="reset">↺ Reset</button>
+        </div>
+        <div id="viewport">
+          <svg
+            id="map"
+            viewBox="0 0 930 552"
+            role="group"
+            aria-label="Fictional metro, select stations or tracks"
+          ></svg>
+        </div>
+        <div class="legend">
+          <div id="keys"></div>
+          <div class="zoom">
+            <button id="minus" aria-label="Zoom out">−</button
+            ><button id="fit">100%</button
+            ><button id="plus" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="eyebrow">01 &nbsp; / &nbsp; Journey</div>
+        <div class="journey">
+          <label>From<select id="from"></select></label
+          ><button id="swap" aria-label="Swap stations">↕</button
+          ><label>To<select id="to"></select></label>
+        </div>
+        <div id="closures"></div>
+        <div class="eyebrow">02 &nbsp; / &nbsp; Compare algorithms</div>
+        <div id="modes"></div>
+        <div id="explain"></div>
+        <div id="strip"></div>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        <button id="itinerary">View itinerary <span>→</span></button>
+      </aside>
+      <section class="player">
+        <div class="buttons">
+          <button id="play">▶ Run search</button
+          ><button id="prev" aria-label="Previous step">‹</button
+          ><button id="next" aria-label="Next step">›</button>
+        </div>
+        <div class="timeline">
+          <div><span id="status"></span><span id="count"></span></div>
+          <input
+            id="step"
+            type="range"
+            min="0"
+            value="0"
+            aria-label="Search progress"
+          />
+        </div>
+        <select id="speed" aria-label="Playback speed">
+          <option value="800">0.5×</option>
+          <option selected value="400">1×</option>
+          <option value="200">2×</option>
+          <option value="80">5×</option>
+        </select>
+      </section>
+    </main>
+    <footer>
+      <span
+        >Fictional network &nbsp;·&nbsp; 28 stations &nbsp;·&nbsp; 4 lines</span
+      ><a href="https://github.com/l1mitss">Amar Sultan</a>
+    </footer>
+    <dialog>
+      <button id="dismiss" aria-label="Close">×</button>
+      <div id="details"></div>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
