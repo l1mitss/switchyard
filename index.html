@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#f6f5ef" />
+    <meta name="theme-color" content="#161719" />
     <title>Switchyard — Metro routing lab</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="mark.svg" />
@@ -51,18 +51,28 @@
         </div>
       </section>
       <aside>
-        <div class="eyebrow">01 &nbsp; / &nbsp; Journey</div>
+        <div class="eyebrow">Plan a journey</div>
         <div class="journey">
           <label>From<select id="from"></select></label
           ><button id="swap" aria-label="Swap stations">↕</button
           ><label>To<select id="to"></select></label>
         </div>
+        <div class="depart">
+          <label
+            >Depart
+            <input id="depart" type="time" value="08:30" required /></label
+          ><strong id="arrival"></strong>
+        </div>
         <div id="closures"></div>
-        <div class="eyebrow">02 &nbsp; / &nbsp; Compare algorithms</div>
+        <div class="eyebrow">Routing method</div>
         <div id="modes"></div>
         <div id="explain"></div>
         <div id="strip"></div>
         <div class="summary" id="summary" aria-live="polite"></div>
+        <div class="extras">
+          <button id="impact">Closure impact</button
+          ><button id="save">Save trip</button><button id="saved">Saved</button>
+        </div>
         <button id="itinerary">View itinerary <span>→</span></button>
       </aside>
       <section class="player">

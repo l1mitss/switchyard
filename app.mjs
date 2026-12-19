@@ -51,7 +51,7 @@ $("keys").innerHTML = lines
   )
   .join("");
 const river =
-  '<path d="M-20 415 C 190 336 220 469 416 420 S660 284 720 330 S815 449 965 383" fill="none" stroke="#d8ebef" stroke-width="32"/><text x="346" y="441" fill="#497f91" font-size="12" letter-spacing="3" transform="rotate(-9 346 441)">RIVER</text>';
+  '<path d="M-20 415 C 190 336 220 469 416 420 S660 284 720 330 S815 449 965 383" fill="none" stroke="#1b4257" stroke-width="32"/><text x="346" y="441" fill="#8ac7e3" font-size="12" letter-spacing="3" transform="rotate(-9 346 441)">RIVER</text>';
 function draw() {
   const { path, track, trace } = solution(),
     done = step === trace.length;
@@ -68,8 +68,9 @@ function draw() {
     const d = `M${x} ${y}L${u} ${v}`,
       mid = `translate(${(x + u) / 2} ${(y + v) / 2})`;
     const selected = hot && track.includes(id);
-    const rail = `<path d="${d}" class="rail" stroke="${closed ? "#969c98" : color}" stroke-width="${selected ? 10 : 7}" stroke-linecap="round" opacity="${hot && !selected && !editing ? 0.29 : 1}" ${closed ? 'stroke-dasharray="4 10"' : ""}/>`;
-    if (selected) rails += `<path d="${d}" stroke="white" stroke-width="16"/>`;
+    const rail = `<path d="${d}" class="rail" stroke="${closed ? "#969c98" : color}" stroke-width="${selected ? 10 : 7}" stroke-linecap="round" opacity="${hot && !selected && !editing ? 0.58 : 1}" ${closed ? 'stroke-dasharray="4 10"' : ""}/>`;
+    if (selected)
+      rails += `<path d="${d}" stroke="#ffe4b5" stroke-width="14"/>`;
     const marker = closed
       ? `<g transform="${mid}"><circle r="13" fill="#a42520"/><path d="M-5 -5L5 5M-5 5L5 -5" stroke="white" stroke-width="3"/></g>`
       : "";
@@ -203,7 +204,8 @@ function refresh() {
         .map(([v, k]) => `<div><b>${v}</b><small>${k}</small></div>`)
         .join("")
     : "No connection. Reopen a track or change stations.";
-  $("itinerary").disabled = !path.length;
+  $("impact").disabled = $("itinerary").disabled = !path.length;
+  arrival();
   $("step").max = trace.length;
   played = false;
   setStep(trace.length);
@@ -231,7 +233,7 @@ $("block").onclick = () => {
   refresh();
 };
 function scale(z) {
-  zoom = Math.max(1, Math.min(2.5, z));
+  zoom = Math.max(1, Math.min(3, z));
   $("map").style.width = zoom * 100 + "%";
   $("map").style.minWidth = zoom === 1 ? "0" : "";
   $("fit").textContent = zoom * 100 + "%";
@@ -249,6 +251,7 @@ $("reset").onclick = () => {
   editing = false;
   chooseStart = true;
   scale(1);
+  $("depart").value = "08:30";
   history.replaceState(null, "", location.pathname);
   refresh();
 };
@@ -278,12 +281,17 @@ $("next").onclick = () => setStep(step + 1);
 $("step").oninput = (e) => setStep(+e.target.value);
 $("itinerary").onclick = () => {
   const { track, path, minutes } = solution();
+  let elapsed = 0;
   show(
     `<h2>${name(from)} → ${name(to)}</h2><p>${minutes} minutes · ${modes[mode]}</p><ol>${path
       .map((u, i) => {
         const e = edges[track[i]];
+        const at = clock(elapsed);
+        if (e) elapsed += e.minutes;
         return (
           "<li><strong>" +
+          at +
+          " &nbsp; " +
           name(u) +
           "</strong><br>" +
           (e ? `<small>${e.line} · ${e.minutes} min</small>` : "Arrive") +
@@ -299,6 +307,7 @@ $("help").onclick = () =>
   );
 $("share").onclick = async () => {
   const url = new URL(location.href);
+  url.searchParams.set("depart", $("depart").value);
   url.hash = [from, to, mode, ...blocked].join(",");
   history.replaceState(null, "", url);
   try {
@@ -313,6 +322,9 @@ $("share").onclick = async () => {
   }
 };
 function loadRoute() {
+  $("depart").value =
+    new URL(location.href).searchParams.get("depart") || "08:30";
+  if (!$("depart").value) $("depart").value = "08:30";
   const [a, b, m, ...ids] = location.hash.slice(1).split(",").map(Number);
   if (
     !Number.isInteger(a) ||
@@ -339,3 +351,135 @@ window.onhashchange = () => {
 loadRoute();
 scale(1);
 refresh();
+function clock(minutes) {
+  const [h, m] = ($("depart").value || "08:30").split(":").map(Number),
+    total = h * 60 + m + minutes;
+  return (
+    [Math.floor(total / 60) % 24, total % 60]
+      .map((x) => String(x).padStart(2, "0"))
+      .join(":") + (total >= 1440 ? " +1d" : "")
+  );
+}
+function arrival() {
+  const { minutes } = solution();
+  $("arrival").textContent =
+    minutes === null ? "No route" : "Arrive " + clock(minutes);
+}
+$("depart").oninput = arrival;
+$("depart").onchange = () => {
+  if (!$("depart").value) $("depart").value = "08:30";
+  arrival();
+};
+$("impact").onclick = () => {
+  const { minutes, track } = solution(),
+    base = solve(from, to, modes[mode], new Set());
+  const cases = track
+    .map((id) => {
+      const closed = new Set(blocked);
+      closed.add(id);
+      const alt = solve(from, to, modes[mode], closed);
+      return { id, time: alt.minutes };
+    })
+    .sort((a, b) => (b.time ?? Infinity) - (a.time ?? Infinity));
+  show(
+    "<h2>Closure impact</h2><p>" +
+      modes[mode] +
+      " · All tracks open: " +
+      base.minutes +
+      " min · Current: " +
+      minutes +
+      " min</p><p>Each row tests one additional closure. Choose a segment to apply it.</p>" +
+      cases
+        .map(({ id, time }) => {
+          const { a, b } = edges[id],
+            diff = time - minutes;
+          return (
+            '<button class="case" data-id="' +
+            id +
+            '">' +
+            name(a) +
+            " – " +
+            name(b) +
+            "<b>" +
+            (time === null
+              ? "No route"
+              : time + " min (" + (diff > 0 ? "+" : "") + diff + ")") +
+            "</b></button>"
+          );
+        })
+        .join(""),
+  );
+  for (const b of dialog.querySelectorAll(".case"))
+    b.onclick = () => {
+      blocked.add(+b.dataset.id);
+      editing = false;
+      refresh();
+      dialog.close();
+    };
+};
+const trips = JSON.parse(localStorage.getItem("metro.trips") || "[]");
+function saved() {
+  $("saved").textContent = "Saved (" + trips.length + ")";
+  localStorage.setItem("metro.trips", JSON.stringify(trips));
+}
+$("save").onclick = () => {
+  const trip = {
+    from,
+    to,
+    mode,
+    depart: $("depart").value,
+    closed: [...blocked],
+  };
+  const index = trips.findIndex(
+    (t) => JSON.stringify(t) === JSON.stringify(trip),
+  );
+  if (index >= 0) trips.splice(index, 1);
+  trips.unshift(trip);
+  trips.splice(20);
+  saved();
+  $("saved").click();
+};
+$("saved").onclick = () => {
+  show(
+    "<h2>Saved trips</h2><p>Up to 20 journeys on this device, including track closures.</p>",
+  );
+  if (!trips.length) $("details").append("No saved trips yet.");
+  trips.forEach((t, i) => {
+    const row = document.createElement("div"),
+      open = document.createElement("button"),
+      remove = document.createElement("button");
+    row.className = "case";
+    open.textContent =
+      name(t.from) +
+      " → " +
+      name(t.to) +
+      " · " +
+      t.depart +
+      " · " +
+      modes[t.mode] +
+      " · " +
+      t.closed.length +
+      " closed";
+    open.onclick = () => {
+      from = t.from;
+      to = t.to;
+      mode = t.mode;
+      $("depart").value = t.depart;
+      editing = false;
+      blocked.clear();
+      t.closed.forEach((id) => blocked.add(id));
+      refresh();
+      dialog.close();
+    };
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remove trip");
+    remove.onclick = () => {
+      trips.splice(i, 1);
+      saved();
+      $("saved").click();
+    };
+    row.append(open, remove);
+    $("details").append(row);
+  });
+};
+saved();

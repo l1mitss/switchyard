@@ -46,3 +46,7 @@ node --test network.test.mjs
 The [test suite](network.test.mjs) checks every ordered station pair against a separate Floyd–Warshall implementation across four closure scenarios, including a fully disconnected map.
 
 Built by [Amar Sultan](https://github.com/l1mitss).
+
+## Interactive tools
+
+Set a departure time to see arrival times at each stop. Compare the journey with a fully open network, then try individual route segments as possible closures. The disruption report recalculates each alternative using the current algorithm. Save routes with their closed tracks and departure times in this browser.
