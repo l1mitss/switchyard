@@ -2,9 +2,9 @@
 
 **An interactive metro map for exploring how routing algorithms make decisions.**
 
-[Open the live map](https://l1mitss.github.io/switchyard/) · [Try the fewest stops route](https://l1mitss.github.io/switchyard/#0,6,2) · [Compare the algorithms](network.mjs)
+[Open the live map](https://l1mitss.github.io/switchyard/?v=e5af889e) · [Try the fewest stops route](https://l1mitss.github.io/switchyard/?v=e5af889e#0,6,2) · [Compare the algorithms](network.mjs)
 
-[![Switchyard with the West End to Airport route highlighted on the metro map](preview.webp)](https://l1mitss.github.io/switchyard/)
+[![Switchyard with the West End to Airport route highlighted on the metro map](preview.webp)](https://l1mitss.github.io/switchyard/?v=e5af889e)
 
 The direct line from West End to Airport takes **32 minutes**. Changing trains takes **22 minutes**, even though the journey has two extra stops. Switch between the algorithms to see why.
 

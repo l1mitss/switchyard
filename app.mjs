@@ -1,4 +1,4 @@
-import { stations, lines, edges, solve, modes } from "./network.mjs";
+import { stations, lines, edges, solve, modes } from "./network.mjs?v=e5af889e";
 const $ = (id) => document.getElementById(id);
 const name = (i) => stations[i][0];
 const dialog = document.querySelector("dialog");
