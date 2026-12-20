@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Phantom — Can one car cause a traffic jam?</title
+  ><meta
+    name="description"
+    content="Brake one car for two seconds and watch a traffic wave move backwards. Compare two driver responses in Amar Sultan’s interactive simulation."
+  /><meta name="theme-color" content="#090b0e" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090b0e;
+      color: #f3f5f7;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    main {
+      width: min(1140px, 94%);
+      margin: auto;
+      padding: 26px 0;
+    }
+    header,
+    nav,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #30343b;
+      padding-bottom: 20px;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+    }
+    i {
+      display: inline-block;
+      width: 19px;
+      height: 19px;
+      border: 4px solid #c5fc55;
+      border-right-color: transparent;
+      border-radius: 50%;
+      vertical-align: -1px;
+      margin-right: 9px;
+    }
+    small,
+    label,
+    footer,
+    output {
+      font: 12px monospace;
+      color: #b1bbc6;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 54px);
+      letter-spacing: -0.055em;
+      margin: 26px 0 8px;
+    }
+    p {
+      color: #adb6c1;
+      margin: 0 0 22px;
+      line-height: 1.5;
+    }
+    .panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    article,
+    nav {
+      background: #111419;
+      border: 1px solid #262b31;
+      border-radius: 18px;
+      padding: 18px;
+    }
+    article .row {
+      justify-content: space-between;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+    }
+    nav {
+      margin-top: 14px;
+      position: sticky;
+      bottom: 6px;
+      z-index: 1;
+    }
+    button,
+    select {
+      background: #20252b;
+      border: 1px solid #373e48;
+      border-radius: 10px;
+      color: white;
+      font: bold 14px Arial;
+      min-height: 44px;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: white;
+    }
+    #play {
+      background: #c5fc55;
+      color: #101410;
+      width: 88px;
+    }
+    input {
+      accent-color: #c5fc55;
+      cursor: pointer;
+      min-width: 70px;
+      flex: 1;
+      height: 26px;
+    }
+    footer {
+      margin: 20px 0;
+      justify-content: space-between;
+    }
+    details {
+      padding: 16px 0;
+      color: #acb5bf;
+      line-height: 1.6;
+    }
+    summary {
+      cursor: pointer;
+      color: white;
+    }
+    #config {
+      margin: 16px 0;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select {
+      padding: 0 8px;
+    }
+    output {
+      color: white;
+    }
+    @media (max-width: 680px) {
+      .panels {
+        gap: 6px;
+      }
+      article {
+        padding: 10px 4px;
+        border-radius: 12px;
+      }
+      article .row {
+        padding: 0 6px;
+        gap: 4px;
+        font-size: 14px;
+        flex-direction: column;
+        align-items: start;
+      }
+      small {
+        font-size: 10px;
+      }
+      nav {
+        gap: 7px;
+        padding: 10px;
+      }
+      #seek {
+        order: 5;
+        flex-basis: 100%;
+      }
+      #time {
+        margin-left: auto;
+      }
+      #config {
+        gap: 6px;
+      }
+      label {
+        font-size: 11px;
+      }
+      main {
+        padding-top: 16px;
+      }
+      header {
+        padding-bottom: 12px;
+      }
+      h1 {
+        margin-top: 18px;
+      }
+      p {
+        font-size: 14px;
+      }
+      footer {
+        gap: 8px;
+      }
+    }
+    a {
+      color: #c5fc55;
+    }
+    #share {
+      margin-left: auto;
+    }
+    @media (max-width: 680px) {
+      #share {
+        margin: 0;
+      }
+      #config {
+        justify-content: space-between;
+      }
+      select {
+        padding: 0 3px;
+      }
+      #config button {
+        font-size: 12px;
+        padding: 0 9px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><i></i>Phantom</strong
+      ><small>TRAFFIC LAB　 /　 AMAR SULTAN</small>
+    </header>
+    <h1>Can one car cause a traffic jam?</h1>
+    <p>
+      Two identical roads. Choose how long one car brakes. On the right, drivers
+      respond more strongly to speed differences.
+    </p>
+    <div class="row" id="config">
+      <label
+        >Cars
+        <select id="count">
+          <option>24</option>
+          <option>30</option>
+          <option selected>36</option>
+          <option>40</option>
+          <option>44</option>
+        </select></label
+      ><label
+        >Brake
+        <select id="duration">
+          <option value="0">Off</option>
+          <option value="1">1 s</option>
+          <option value="2" selected>2 s</option>
+          <option value="3">3 s</option>
+        </select></label
+      ><label
+        >Speed
+        <select id="rate">
+          <option value="1">1×</option>
+          <option value="3">3×</option>
+          <option value="6" selected>6×</option>
+          <option value="12">12×</option>
+        </select></label
+      ><button id="share">Copy link</button>
+    </div>
+    <div class="panels">
+      <article>
+        <div class="row"><b>Baseline</b><small>k = 0.24</small></div>
+        <canvas
+          id="a"
+          width="960"
+          height="1160"
+          aria-label="Baseline road and speed history"
+        ></canvas>
+      </article>
+      <article>
+        <div class="row"><b>Speed matching</b><small>k = 1.55</small></div>
+        <canvas
+          id="b"
+          width="960"
+          height="1160"
+          aria-label="Speed matching road and speed history"
+        ></canvas>
+      </article>
+    </div>
+    <nav>
+      <button id="play">Pause</button><button id="reset">Restart</button
+      ><input
+        type="range"
+        min="0"
+        max="120"
+        step=".05"
+        value="0"
+        id="seek"
+        aria-label="Simulation time"
+      /><output id="time"></output>
+    </nav>
+    <footer>
+      <span
+        ><span style="color: #ff574c">● Under 10 km/h</span>　<span
+          style="color: #c5fc55"
+          >● 35+ km/h</span
+        ></span
+      ><span>White ring = first car　 /　 540 m loop</span>
+    </footer>
+    <details>
+      <summary>How to read the experiment</summary>
+      <p>
+        The strips show the past 30 seconds, newest at the bottom. Each row
+        unrolls the road clockwise from the top. Follow a red band left to see
+        congestion travel against traffic. Try turning braking off as a control.
+      </p>
+      Each driver aims for a speed based on spacing, then adjusts for the car
+      ahead. Acceleration = 0.85 × (target speed − speed) + k × (leader speed −
+      speed). The target in m/s is 11 × [1 + tanh((spacing − 14) / 7)]. Spacing
+      is measured front to front in metres. Both runs start evenly spaced. The
+      first car brakes at 5 m/s². Steps are 50 ms, with acceleration limits and
+      a minimum 4.5 m spacing guard. This simplified model illustrates a
+      mechanism and does not predict real road performance.
+    </details>
+    <footer>
+      <a href="https://github.com/l1mitss/switchyard/tree/main/phantom"
+        >Source on GitHub ↗</a
+      ><a href="https://github.com/l1mitss">Amar Sultan ↗</a>
+    </footer>
+  </main>
+  <script>
+    const L = 540,
+      dt = 0.05,
+      optimal = (gap) => 11 * (1 + Math.tanh((gap - 14) / 7));
+    function fleet(n) {
+      return Array.from({ length: n }, (_, i) => ({
+        x: (L * i) / n,
+        v: optimal(L / n),
+      }));
+    }
+    function step(c, k, brake) {
+      const next = c.map(({ x, v }, i) => {
+        let lead = c[(i + 1) % c.length],
+          gap = lead.x - x + (i === c.length - 1 ? L : 0);
+        let a = 0.85 * (optimal(gap) - v) + k * (lead.v - v);
+        if (brake && i === 0) a = -5;
+        return Math.min(
+          (gap - 4.5) / dt,
+          Math.max(0, v + dt * Math.max(-9, Math.min(2.8, a))),
+        );
+      });
+      c.forEach((p, i) => {
+        p.v = next[i];
+        p.x += dt * p.v;
+      });
+    }
+    const $ = (id) => document.getElementById(id),
+      tau = 2 * Math.PI,
+      red = "#ff574c",
+      green = "#c5fc55",
+      white = "#f6f7fa",
+      muted = "#99a4b1",
+      blue = "#72baff";
+    function simulate(n, d, k) {
+      let c = fleet(n),
+        frames = [];
+      for (let i = 0; i <= 2400; i++) {
+        frames.push(c.map((p) => ({ ...p })));
+        step(c, k, i >= 40 && i < 40 + 20 * d);
+      }
+      return frames;
+    }
+    function stats(c) {
+      return [
+        c.filter((p) => p.v < 10 / 3.6).length,
+        ((c.reduce((s, p) => s + p.v, 0) * 3.6) / c.length).toFixed(1),
+      ];
+    }
+    function color(v) {
+      return v * 3.6 < 10
+        ? red
+        : v * 3.6 < 20
+          ? "#ff9450"
+          : v * 3.6 < 35
+            ? "#ffdc65"
+            : green;
+    }
+    function txt(
+      g,
+      s,
+      x,
+      y,
+      z,
+      c = white,
+      w = 600,
+      font = "Arial",
+      align = "center",
+    ) {
+      g.fillStyle = c;
+      g.font = w + " " + z + "px " + font;
+      g.textAlign = align;
+      g.fillText(s, x, y);
+    }
+    function circle(g, r, c, width, start = 0, end = tau) {
+      g.beginPath();
+      g.arc(0, 0, r, start, end);
+      g.strokeStyle = c;
+      g.lineWidth = width;
+      g.stroke();
+    }
+    function box(g, x, y, w, h, c, r = 0) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.roundRect(x, y, w, h, r);
+      g.fill();
+    }
+    function ring(g, c, x, y, size, mode = 0) {
+      g.save();
+      g.translate(x, y);
+      g.scale(size / 480, size / 480);
+      circle(g, 185, "#30363e", 44);
+      circle(g, 185, "#1c2026", 42);
+      g.setLineDash([3, 7]);
+      circle(g, 201, "#59616a", 1);
+      circle(g, 169, "#59616a", 1);
+      g.setLineDash([]);
+      for (let i = 0; i < 60; i++) {
+        g.rotate(tau / 60);
+        box(g, -0.7, -221, 1.4, i % 5 ? 4 : 9, "#54606d");
+      }
+      for (let i = 0; i < 2; i++) {
+        circle(g, 144, "#57616e", 1.4, 0.15, 1.38);
+        g.save();
+        g.rotate(1.38);
+        g.fillStyle = "#818c96";
+        g.beginPath();
+        g.moveTo(144, 6);
+        g.lineTo(140, -3);
+        g.lineTo(148, -3);
+        g.fill();
+        g.restore();
+        g.rotate(Math.PI);
+      }
+      c.forEach(({ x, v }, i) => {
+        let col = color(v);
+        g.save();
+        g.rotate((tau * x) / L);
+        g.translate(0, -185);
+        if (!i) circle(g, 11, white, 1.5);
+        box(g, -5, -3.25, 10, 6.5, col, 2);
+        box(g, -2.8, -2.6, 5.6, 5.2, "#171c24", 1);
+        box(g, -1.9, -2.4, 3.3, 4.8, col, 1);
+        box(g, -4, 7, 8, 2, col, 1);
+        g.restore();
+      });
+      let [slow, avg] = stats(c);
+      if (mode !== 2) {
+        txt(g, slow, 0, 9, 84, slow ? red : white, 700);
+        txt(g, "UNDER 10 KM/H", 0, 45, mode ? 15 : 25, muted, 500, "monospace");
+        txt(g, avg + " km/h avg", 0, 81, mode ? 19 : 26, white, 500);
+      }
+      g.restore();
+    }
+    function historyPlot(g, f, i, x, y, w, h) {
+      box(g, x, y, w, h, "#090b0e", 6);
+      for (let j = 0; j <= 150; j++) {
+        let m = i - 4 * (150 - j);
+        if (m < 0) continue;
+        for (let p of f[m])
+          box(
+            g,
+            x + ((p.x % L) / L) * (w - 4),
+            y + (h * j) / 151,
+            w / 100,
+            h / 151 + 0.5,
+            color(p.v),
+          );
+      }
+    }
+    let A,
+      B,
+      t = 0,
+      running = true,
+      last = 0;
+    function init() {
+      A = simulate(+$("count").value, +$("duration").value, 0.24);
+      B = simulate(+$("count").value, +$("duration").value, 1.55);
+      t = 0;
+      running = true;
+      paint();
+    }
+    function paint() {
+      let i = Math.round(t * 20);
+      for (let [id, f] of [
+        ["a", A],
+        ["b", B],
+      ]) {
+        let g = $(id).getContext("2d");
+        g.setTransform(2, 0, 0, 2, 0, 0);
+        g.clearRect(0, 0, 480, 580);
+        ring(g, f[i], 240, 237, 480);
+        historyPlot(g, f, i, 15, 478, 450, 90);
+        txt(g, "ROAD POSITION →", 20, 465, 24, muted, 500, "monospace", "left");
+        txt(g, "30 s", 457, 465, 24, muted, 500, "monospace", "right");
+      }
+      $("time").value = t.toFixed(1) + " / 120 s";
+      $("seek").value = t;
+      $("play").textContent = running ? "Pause" : t >= 120 ? "Replay" : "Play";
+    }
+    function animate(now) {
+      if (running) {
+        t = Math.min(
+          120,
+          t + Math.min(0.1, (now - last) / 1000) * $("rate").value,
+        );
+        if (t === 120) running = false;
+        paint();
+      }
+      last = now;
+      requestAnimationFrame(animate);
+    }
+    $("count").onchange = $("duration").onchange = $("reset").onclick = init;
+    $("play").onclick = () => {
+      if (t >= 120) t = 0;
+      running = !running;
+      paint();
+    };
+    $("seek").oninput = (e) => {
+      running = false;
+      t = +e.target.value;
+      paint();
+    };
+    const params = new URLSearchParams(location.search);
+    for (const id of ["count", "duration", "rate"]) {
+      if ([...$(id).options].some((o) => o.value === params.get(id)))
+        $(id).value = params.get(id);
+    }
+    init();
+    if (params.has("t") && Number.isFinite(+params.get("t"))) {
+      t = Math.max(0, Math.min(120, +params.get("t")));
+      running = false;
+      paint();
+    }
+    $("share").onclick = async () => {
+      const url = new URL(location.href);
+      for (const id of ["count", "duration", "rate"])
+        url.searchParams.set(id, $(id).value);
+      if (!running) url.searchParams.set("t", t.toFixed(2));
+      else url.searchParams.delete("t");
+      try {
+        await navigator.clipboard.writeText(url.href);
+        $("share").textContent = "Copied!";
+        setTimeout(() => ($("share").textContent = "Copy link"), 1600);
+      } catch {
+        prompt("Copy this simulation link", url.href);
+      }
+    };
+    requestAnimationFrame(animate);
+  </script>
+</html>
